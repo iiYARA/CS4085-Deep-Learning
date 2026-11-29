@@ -1,0 +1,7 @@
+Run type: full experiment, seed 42.
+M1 test accuracy is 6.62 points lower than M0 (65.64% vs 72.27%).
+M2 test accuracy is 0.07 points higher than M1 (65.71% vs 65.64%).
+M2 file is 57.4% smaller than M1 (9.8 KiB vs 23.1 KiB); theoretical weight storage is 74.2% smaller.
+M2 median latency is 0.0620 ms against 0.0283 ms for M1 on this CPU (CPU).
+H1 not supported. H2 not supported.
+Most frequent M1 confusion: cat read as house.

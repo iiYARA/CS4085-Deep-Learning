@@ -1,0 +1,3 @@
+run,change,epochs,best_epoch,val_accuracy,val_macro_f1,val_accuracy_rotated_shifted
+M0,no augmentation,15,15,0.7166666666666667,0.7160399787521162,0.48244444444444445
+M1,rotation + translation,15,15,0.6568888888888889,0.6495912764267867,0.642

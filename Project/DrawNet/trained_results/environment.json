@@ -1,8 +1,11 @@
 {
   "python": "3.12.14",
-  "tensorflow": "2.16.1",
+  "tensorflow": "2.20.0",
+  "keras": "3.15.1",
+  "numpy": "2.3.5",
   "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
   "cpu": "",
   "logical_cpus": 9,
-  "gpu": []
+  "gpu": [],
+  "colab": false
 }

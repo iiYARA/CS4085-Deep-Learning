@@ -1,0 +1,9 @@
+true_class,predicted_as,count,share_of_true_class
+cat,house,102,22.7%
+cat,bicycle,92,20.4%
+flower,tree,80,17.8%
+bicycle,fish,72,16.0%
+umbrella,tree,67,14.9%
+cup,house,55,12.2%
+bicycle,car,49,10.9%
+fish,car,47,10.4%

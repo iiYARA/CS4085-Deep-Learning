@@ -1,6 +1,7 @@
 {
   "seed": 42,
   "quick_run": false,
+  "run_ablation": false,
   "classes": [
     "tree",
     "cup",
