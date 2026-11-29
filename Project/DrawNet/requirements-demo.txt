@@ -1,0 +1,5 @@
+# Demo only. The full training requirements also include a compatible interpreter.
+numpy>=1.26,<2.4
+pillow>=10
+ai-edge-litert>=1.2,<3; platform_system != "Windows"
+tensorflow>=2.16,<2.21; platform_system == "Windows"

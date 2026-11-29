@@ -1,0 +1,322 @@
+<style>
+.dn { --ink:#191919; --muted:#5d646e; --line:#dce3eb; --paper:#ffffff; --bg:#f2f5f9;
+  --grid:#e8eef6; --grid-major:#d5e1ee; --focus:#257de0;
+  --display:ui-sans-serif, system-ui, sans-serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color:var(--ink); background:var(--bg); border-radius:18px; padding:22px 24px 18px;
+  max-width:980px; box-sizing:border-box; line-height:1.4; }
+.dn *, .dn *::before, .dn *::after { box-sizing:border-box; }
+.dn button, .dn select { font:inherit; }
+.dn select { padding:5px 8px; background:white; color:var(--ink); border:1px solid var(--line); border-radius:6px; }
+.dn-head { display:flex; justify-content:space-between; align-items:flex-end; gap:12px 24px;
+  flex-wrap:wrap; margin-bottom:18px; }
+.dn-title { font-family:var(--display); font-weight:700; font-size:30px; letter-spacing:-0.015em;
+  line-height:1.05; margin:0; }
+.dn-sub { margin:6px 0 0; color:var(--muted); font-size:14px; max-width:46ch; }
+.dn-prompt { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; font-size:14px; color:var(--muted); }
+.dn-prompt strong { font-family:var(--display); font-weight:500; font-size:20px; color:var(--ink); }
+.dn-link { background:none; border:0; padding:2px; color:#1b64be; font-size:13px; cursor:pointer;
+  text-decoration:underline; text-underline-offset:3px; }
+.dn-body { display:grid; grid-template-columns:minmax(260px, 400px) minmax(0, 1fr); gap:24px; align-items:start; }
+.dn-paper { position:relative; width:100%; aspect-ratio:1 / 1; border:1px solid var(--line); border-radius:14px;
+  overflow:hidden; background-color:var(--paper);
+  background-image:linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:80px 80px, 80px 80px, 16px 16px, 16px 16px; background-position:-1px -1px; }
+.dn-paper canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:crosshair; }
+.dn-hint { position:absolute; left:0; right:0; bottom:16px; margin:0; text-align:center; font-size:13px;
+  color:var(--muted); pointer-events:none; transition:opacity .2s ease-out; }
+.dn.has-ink .dn-hint { opacity:0; }
+.dn-tools { display:flex; align-items:center; gap:8px; margin-top:12px; flex-wrap:wrap; }
+.dn-btn { padding:8px 14px; font-size:14px; border-radius:8px; border:1px solid #c6d0db; background:var(--paper);
+  color:var(--ink); cursor:pointer; min-height:40px; }
+.dn-btn:hover:not(:disabled) { background:#eaf0f7; }
+.dn-btn-primary { background:#1b64be; border-color:#1b64be; color:#ffffff; font-weight:600; }
+.dn-btn-primary:hover:not(:disabled) { background:#1757ac; }
+.dn-btn-primary:disabled { background:#e3e9f0; border-color:#e3e9f0; color:#8a939d; }
+.dn-btn:disabled { color:#9ba4ae; border-color:var(--line); cursor:default; }
+.dn-btn:focus-visible, .dn-link:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+.dn-status { margin-left:auto; font-size:13px; color:var(--muted); }
+.dn-status.is-error { color:#b3261e; }
+.dn-classes { margin:10px 0 0; font-size:13px; color:var(--muted); }
+.dn-eye { display:grid; grid-template-columns:112px minmax(0, 1fr); gap:16px; align-items:center; margin-bottom:16px; }
+.dn-eye canvas { width:112px; height:112px; border-radius:10px; background:#191919; image-rendering:pixelated; display:block; }
+.dn-eye figcaption { margin-top:6px; font-size:12px; color:var(--muted); }
+.dn-eye figure { margin:0; }
+.dn-verdict { font-family:var(--display); font-weight:500; font-size:21px; line-height:1.25; margin:0; }
+.dn-verdict-note { margin:6px 0 0; font-size:13px; color:var(--muted); }
+.dn-models { display:grid; gap:10px; }
+.dn-model { background:var(--paper); border:1px solid var(--line); border-left:4px solid var(--c);
+  border-radius:10px; padding:11px 14px 12px; }
+.dn-model h3 { margin:0; font-size:13px; font-weight:600; color:var(--muted); }
+.dn-stats { margin:8px 0 0; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.dn-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin:2px 0 8px; }
+.dn-top-name { font-family:var(--display); font-weight:700; font-size:22px; }
+.dn-top-score { font-size:15px; font-variant-numeric:tabular-nums; }
+.dn-model.is-empty .dn-top-name { color:#9ba4ae; font-weight:500; font-size:18px; }
+.dn-bars { list-style:none; margin:0; padding:0; display:grid; gap:5px; }
+.dn-bars li { display:grid; grid-template-columns:72px minmax(0, 1fr) 40px; gap:8px; align-items:center; font-size:12.5px; }
+.dn-track { height:6px; border-radius:3px; background:#edf1f5; overflow:hidden; }
+.dn-fill { display:block; height:100%; width:0; border-radius:3px; background:var(--c); }
+.dn-val { text-align:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+.dn.is-busy .dn-models { opacity:.65; }
+.dn-foot { margin:16px 0 0; font-size:12px; color:var(--muted); }
+@media (max-width:720px) {
+  .dn { padding:18px 16px 14px; }
+  .dn-body { grid-template-columns:minmax(0, 1fr); }
+  .dn-title { font-size:26px; }
+}
+@media (prefers-reduced-motion: reduce) { .dn-fill, .dn-hint { transition:none; } }
+</style>
+<div class="dn" id="drawnet">
+  <header class="dn-head">
+    <div>
+      <h2 class="dn-title">DrawNet</h2>
+      <p class="dn-sub">Draw one object. Compare three models on the same 28 × 28 sketch.</p>
+    </div>
+    <p class="dn-prompt"><label for="dn-target">Drawing prompt</label> <select id="dn-target"><option value="">Free draw</option></select>
+      <button type="button" class="dn-link" id="dn-shuffle">Suggest one</button></p>
+  </header>
+  <div class="dn-body">
+    <section aria-label="Drawing area">
+      <div class="dn-paper">
+        <canvas id="dn-canvas" aria-label="Drawing canvas. Draw with a mouse, finger or pen."></canvas>
+        <p class="dn-hint">Draw with a mouse, finger or pen</p>
+      </div>
+      <div class="dn-tools">
+        <button type="button" class="dn-btn dn-btn-primary" id="dn-predict" disabled>Predict</button>
+        <button type="button" class="dn-btn" id="dn-undo" disabled>Undo stroke</button>
+        <button type="button" class="dn-btn" id="dn-clear" disabled>Clear canvas</button>
+        <span class="dn-status" id="dn-status" role="status"></span>
+      </div>
+      <p class="dn-classes" id="dn-classes"></p>
+    </section>
+    <section aria-label="Predictions">
+      <div class="dn-eye">
+        <figure><canvas id="dn-preview" width="28" height="28" aria-label="Model input preview"></canvas>
+          <figcaption>Model input</figcaption></figure>
+        <div aria-live="polite">
+          <p class="dn-verdict" id="dn-verdict">Your drawing appears here as the model sees it.</p>
+          <p class="dn-verdict-note" id="dn-match"></p>
+          <p class="dn-verdict-note" id="dn-note">Press Predict, or just lift the pen.</p>
+        </div>
+      </div>
+      <div class="dn-models" id="dn-models"></div>
+    </section>
+  </div>
+  <p class="dn-foot"><strong id="dn-source"></strong> Each model chooses among ten classes, even for an unfamiliar sketch. Scores beside guesses are for this drawing; test accuracy is for a labelled dataset. If top scores tie, the first class in model order is listed first.</p>
+</div>
+<script>
+(() => {
+  const CLASSES = __CLASSES__;
+  const MODELS = __MODELS__;
+  const TRANSPORT = __TRANSPORT__;
+  const root = document.getElementById('drawnet');
+  const $ = (id) => root.querySelector('#' + id);
+  const canvas = $('dn-canvas'), ctx = canvas.getContext('2d');
+  const preview = $('dn-preview'), pctx = preview.getContext('2d');
+  const predictBtn = $('dn-predict'), undoBtn = $('dn-undo'), clearBtn = $('dn-clear'), statusEl = $('dn-status');
+  const verdictEl = $('dn-verdict'), noteEl = $('dn-note'), modelsEl = $('dn-models');
+  const article = (word) => (/^[aeiou]/.test(word) ? 'an ' : 'a ') + word;
+  $('dn-classes').textContent = 'Known classes: ' + CLASSES.join(', ') + '.';
+
+  $('dn-source').textContent = __RUN_LABEL__;
+
+  // Model cards
+  const cards = {};
+  for (const m of MODELS) {
+    const card = document.createElement('article');
+    card.className = 'dn-model is-empty';
+    card.style.setProperty('--c', m.color);
+    card.innerHTML = '<h3></h3><p class="dn-top"><span class="dn-top-name">Waiting for a drawing</span>' +
+      '<span class="dn-top-score"></span></p><ol class="dn-bars">' +
+      '<li><span class="dn-name"></span><span class="dn-track"><span class="dn-fill"></span></span><span class="dn-val"></span></li>'.repeat(3) +
+      '</ol><p class="dn-stats"></p>';
+    card.querySelector('h3').textContent = m.label;
+    card.querySelector('.dn-stats').textContent = m.stats || '';
+    modelsEl.appendChild(card);
+    cards[m.id] = card;
+  }
+
+  // Prompt
+  const target = $('dn-target');
+  for (const name of CLASSES) target.add(new Option(name, name));
+  let lastGuesses = [];
+  function showMatch() {
+    const match = $('dn-match');
+    match.textContent = target.value && lastGuesses.length
+      ? lastGuesses.filter(name => name === target.value).length + ' of 3 guessed your prompt: ' + target.value + '.'
+      : '';
+  }
+  target.addEventListener('change', showMatch);
+  $('dn-shuffle').addEventListener('click', () => {
+    const choices = CLASSES.filter(name => name !== target.value);
+    target.value = choices[Math.floor(Math.random() * choices.length)];
+    showMatch();
+  });
+
+  // Drawing. Points are stored in 0..1000 canvas units so resizing never distorts strokes.
+  let strokes = [], current = null, size = 0;
+  const penWidth = () => Math.max(5, size / 40);
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+    size = rect.width;
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    redraw();
+  }
+  function strokePath(s) {
+    const k = size / 1000;
+    ctx.beginPath();
+    ctx.moveTo(s[0][0] * k, s[1][0] * k);
+    if (s[0].length === 1) ctx.lineTo(s[0][0] * k + 0.01, s[1][0] * k);
+    for (let i = 1; i < s[0].length; i++) ctx.lineTo(s[0][i] * k, s[1][i] * k);
+    ctx.stroke();
+  }
+  function redraw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#191919'; ctx.lineWidth = penWidth();
+    strokes.forEach(strokePath);
+  }
+  function point(e) {
+    const rect = canvas.getBoundingClientRect();
+    const clamp = (v) => Math.min(1000, Math.max(0, v));
+    return [clamp((e.clientX - rect.left) / rect.width * 1000), clamp((e.clientY - rect.top) / rect.height * 1000)];
+  }
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary || current || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    const [x, y] = point(e);
+    current = [[x], [y]];
+    strokes.push(current);
+    root.classList.add('has-ink');
+    redraw();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!current || !e.isPrimary) return;
+    const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    for (const ev of (events.length ? events : [e])) {
+      const [x, y] = point(ev);
+      const n = current[0].length;
+      if (Math.hypot(x - current[0][n - 1], y - current[1][n - 1]) < 2) continue;
+      current[0].push(x); current[1].push(y);
+    }
+    redraw();
+  });
+  const endStroke = (e) => { if (!current || !e.isPrimary) return; current = null; updateButtons(); schedule(); };
+  canvas.addEventListener('pointerup', endStroke);
+  canvas.addEventListener('pointercancel', endStroke);
+
+  function updateButtons() {
+    predictBtn.disabled = undoBtn.disabled = clearBtn.disabled = strokes.length === 0;
+    root.classList.toggle('has-ink', strokes.length > 0);
+  }
+  predictBtn.addEventListener('click', () => { clearTimeout(timer); classify(); });
+  undoBtn.addEventListener('click', () => { strokes.pop(); redraw(); updateButtons(); schedule(); });
+  clearBtn.addEventListener('click', () => { strokes = []; redraw(); updateButtons(); schedule(); });
+  // Colab gives each output its own frame, so listening on the document is safe here.
+  document.addEventListener('keydown', (e) => {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && strokes.length) {
+      e.preventDefault(); undoBtn.click();
+    }
+  });
+
+  // Results
+  function setStatus(text, isError) {
+    statusEl.textContent = text;
+    statusEl.classList.toggle('is-error', Boolean(isError));
+  }
+  function renderEmpty() {
+    for (const m of MODELS) {
+      const card = cards[m.id];
+      card.classList.add('is-empty');
+      card.querySelector('.dn-top-name').textContent = 'Waiting for a drawing';
+      card.querySelector('.dn-top-score').textContent = '';
+      card.querySelectorAll('li').forEach((li) => {
+        li.querySelector('.dn-name').textContent = '';
+        li.querySelector('.dn-val').textContent = '';
+        li.querySelector('.dn-fill').style.width = '0';
+      });
+    }
+    lastGuesses = []; showMatch();
+    verdictEl.textContent = 'Your drawing appears here as the model sees it.';
+    noteEl.textContent = 'Press Predict, or just lift the pen.';
+    pctx.clearRect(0, 0, 28, 28);
+    setStatus('');
+  }
+  const pct = (p) => (p * 100).toFixed(1).replace(/\.0$/, '') + '%';
+  function renderResult(data) {
+    for (const m of data.models) {
+      const card = cards[m.id];
+      card.classList.remove('is-empty');
+      card.querySelector('.dn-top-name').textContent = m.top[0].name;
+      card.querySelector('.dn-top-score').textContent = pct(m.top[0].score) + (m.tied ? ' (tie)' : '');
+      card.querySelectorAll('li').forEach((li, i) => {
+        const t = m.top[i];
+        li.querySelector('.dn-name').textContent = t.name;
+        li.querySelector('.dn-val').textContent = pct(t.score);
+        li.querySelector('.dn-fill').style.width = (t.score * 100).toFixed(1) + '%';
+      });
+    }
+    const guesses = data.models.map((m) => m.top[0].name);
+    lastGuesses = guesses; showMatch();
+    const groups = {};
+    data.models.forEach((m) => { (groups[m.top[0].name] = groups[m.top[0].name] || []).push(m.id); });
+    if (Object.keys(groups).length === 1) {
+      verdictEl.textContent = 'All three models guessed ' + article(guesses[0]) + '.';
+    } else {
+      verdictEl.textContent = 'The models disagree.';
+    }
+    noteEl.textContent = Object.keys(groups).length === 1
+      ? 'Top scores: ' + data.models.map((m) => m.id + ' ' + pct(m.top[0].score)).join(', ') + '.'
+      : Object.entries(groups).map(([name, ids]) => ids.join(' and ') + (ids.length === 1 ? ' says ' : ' say ') + name).join('; ') + '.';
+    const img = pctx.createImageData(28, 28);
+    data.preview.flat().forEach((v, i) => {
+      img.data[4 * i] = img.data[4 * i + 1] = img.data[4 * i + 2] = v;
+      img.data[4 * i + 3] = 255;
+    });
+    pctx.putImageData(img, 0, 0);
+  }
+
+  // Talking to Python. Only the latest drawing is classified; stale replies are ignored.
+  let timer = null, busy = false, again = false;
+  function schedule() { clearTimeout(timer); timer = setTimeout(classify, 150); }
+  async function classify() {
+    if (!strokes.length) { renderEmpty(); return; }
+    if (busy) { again = true; return; }
+    busy = true; root.classList.add('is-busy'); setStatus('Reading your drawing');
+    const sent = JSON.stringify({ strokes: strokes.map((s) => [s[0].map(Math.round), s[1].map(Math.round)]) });
+    try {
+      let data;
+      if (TRANSPORT === 'colab') {
+        const kernel = window.google?.colab?.kernel;
+        if (!kernel) throw new Error('Reconnect to a Colab runtime and run the two demo cells.');
+        const reply = await kernel.invokeFunction('drawnet.classify', [sent], {});
+        data = reply.data['application/json'];
+      } else {
+        const reply = await fetch('/predict', {method:'POST', headers:{'Content-Type':'application/json'}, body:sent});
+        data = await reply.json();
+      }
+      if (data.error) throw new Error(data.error);
+      const now = JSON.stringify({ strokes: strokes.map((s) => [s[0].map(Math.round), s[1].map(Math.round)]) });
+      if (now === sent) { renderResult(data); setStatus(''); }
+    } catch (err) {
+      const text = String((err && err.message) || err);
+      setStatus(/not found|registered/i.test(text) ? 'Run the demo cell again to reconnect the models.' : text, true);
+    } finally {
+      busy = false; root.classList.remove('is-busy');
+      if (again) { again = false; classify(); }
+    }
+  }
+
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+  renderEmpty();
+})();
+</script>
