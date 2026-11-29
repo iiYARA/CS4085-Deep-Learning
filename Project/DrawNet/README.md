@@ -50,4 +50,4 @@ Open the local URL printed in the terminal. `app.py` uses the packaged models wi
 
 For training, install `requirements.txt`, then run `python drawnet.py` or open `DrawNet.ipynb` in a Jupyter environment. The command runs the same notebook code. `python drawnet.py --quick` checks the pipeline; `python drawnet.py --no-ablation` runs the primary experiment without the four extra training runs. If you already have the official bitmaps, set `DRAWNET_DATA_DIR` to their folder.
 
-Drawings: Google Quick, Draw!, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Research sources and AI assistance are disclosed in the notebook.
+Drawings: Google Quick, Draw!, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
