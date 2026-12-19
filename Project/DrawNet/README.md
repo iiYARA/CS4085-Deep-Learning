@@ -1,53 +1,64 @@
 # DrawNet
 
-A small CNN that recognizes ten hand-drawn objects. Draw once and see how three model versions classify the exact same 28 × 28 image.
+**Improving Geometric Robustness in a Tiny CNN for Hand-Drawn Sketch Recognition**
 
-**[Open DrawNet in Google Colab](https://colab.research.google.com/github/iiYARA/CS4085-Deep-Learning/blob/main/Project/DrawNet/DrawNet.ipynb)** · [Experiment review](REPORT.md) · [Measured results](trained_results/results.csv)
+CS4085 Deep Learning, Effat University | Yara Mohammad, Lama Alturki, Amal Shuaileh
 
-## Try the canvas, no training
+A 5,130-parameter CNN recognizes ten categories of hand-drawn sketches from Google's [Quick, Draw! bitmap dataset](https://github.com/googlecreativelab/quickdraw-dataset).
 
-On an iPad or computer, open the Colab link, connect to a runtime, scroll to **13 Interactive drawing demo** and run **both code cells** there, in order. A fresh session downloads only the small saved models and their measurement files. You do not need to download the dataset or run the rest of the notebook. If you already trained the models in that session, the canvas uses that run instead.
+[Original video demo](https://youtu.be/NR3sY8-cjRU) | [Original project and interactive demo (archived commit)](https://github.com/iiYARA/CS4085-Deep-Learning/tree/939cb1a44bf3ee570935c6e37e45cc133dfe6fdd/Project/DrawNet)
 
-Keep **Free draw**, pick a class from the menu, or press **Suggest one**. Draw with a finger, pen or mouse. Lift the pen or press **Predict** to see the three guesses. The prompt is never sent to the models. Compare the **model input** preview with your drawing and use **Undo stroke** or **Clear canvas** to try again.
+## Conference revision: executed notebooks
 
-![A house drawn on the real canvas, with the model input, three predictions and measured test results](previews/demo.png)
+The three notebooks below contain the team's retained Colab outputs. The summaries are cumulative because the runs share a Google Drive results folder. Seed 42 shows the first 6 of 18 training runs, seed 123 shows 12 of 18, and seed 2026 shows all 18. Use the final three-seed table for the paper.
 
-The ten classes are tree, cup, bicycle, apple, cat, car, house, fish, flower and umbrella. There is no “unknown” class. Percentages next to a guess are scores for that sketch. The accuracy below a card is measured on labelled test images.
+| Training seed | Executed notebook | Open in Colab |
+| --- | --- | --- |
+| 42 | [View code and outputs](DrawNet_seed_42.ipynb) | [Colab](https://colab.research.google.com/github/iiYARA/CS4085-Deep-Learning/blob/main/Project/DrawNet/DrawNet_seed_42.ipynb) |
+| 123 | [View code and outputs](DrawNet_seed_123.ipynb) | [Colab](https://colab.research.google.com/github/iiYARA/CS4085-Deep-Learning/blob/main/Project/DrawNet/DrawNet_seed_123.ipynb) |
+| 2026 | [View code and outputs](DrawNet_seed_2026.ipynb) | [Colab](https://colab.research.google.com/github/iiYARA/CS4085-Deep-Learning/blob/main/Project/DrawNet/DrawNet_seed_2026.ipynb) |
 
-## The experiment
+[Combine results](DrawNet_Combine_Results.ipynb) | [All-seeds runner](DrawNet_All_Seeds.ipynb) (reproducibility code; the executed evidence is in the three notebooks above).
 
-We sampled 3,000 unique nonblank sketches per class from the official [Google Quick, Draw! bitmap dataset](https://github.com/googlecreativelab/quickdraw-dataset). After excluding exact duplicates across classes, we made a stratified 70/15/15 split (21,000 training, 4,500 validation, 4,500 test) with seed 42. M0 and M1 started from the same weights, used the same data order and trained for 15 epochs. Checkpoints were selected by validation loss. M2 was converted from M1 using training images for calibration, without retraining.
+## Results
 
-| Version | What changes | Test accuracy | Macro F1 | Model size (KiB) | Median CPU invoke (ms) |
-| --- | --- | ---: | ---: | ---: | ---: |
-| M0 baseline | Small two-block CNN | 72.27% | 0.723 | 23.06 | 0.0281 |
-| M1 augmented | Same CNN, training-only rotation and translation | 65.64% | 0.648 | 23.06 | 0.0283 |
-| M2 INT8 | M1 with full integer post-training quantization | 65.71% | 0.650 | 9.82 | 0.0620 |
+The following are means and sample standard deviations over training seeds 42, 123 and 2026. Metrics are percentages. M2 is the full INT8 version of M1.
 
-M0 performed best on original test sketches. On a **separate, rotated and shifted copy of the validation set**, M1 scored 64.20% versus 48.24% for M0. This suggests a trade-off: augmentation helped on that specific transformation but reduced clean accuracy in this run. M2 was 57.41% smaller than M1 and slower on the measured CPU. Neither original hypothesis met its target. These are one-seed results, not guarantees for new users or devices.
+| Epochs | Model | Clean accuracy | Transformed accuracy | Macro F1 (clean) | Cat F1 (clean) | INT8 clean accuracy |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 15 | M0 | 72.71 ± 0.40 | 51.58 ± 2.11 | 72.69 ± 0.46 | 62.69 ± 4.21 | 72.70 ± 0.53 |
+| 15 | M1 | 65.41 ± 0.63 | 65.26 ± 0.74 | 64.84 ± 0.97 | 43.81 ± 8.33 | 65.53 ± 0.80 |
+| 30 | M0 | 78.96 ± 1.51 | 55.95 ± 3.35 | 78.95 ± 1.50 | 72.72 ± 5.38 | 79.04 ± 1.32 |
+| 30 | M1 | 73.27 ± 0.63 | 73.96 ± 0.83 | 73.32 ± 0.64 | 65.73 ± 1.79 | 72.81 ± 0.96 |
+| 60 | M0 | 84.41 ± 0.78 | 57.25 ± 4.46 | 84.40 ± 0.84 | 78.35 ± 2.99 | 84.18 ± 1.01 |
+| 60 | M1 | 80.49 ± 0.79 | 79.77 ± 1.53 | 80.50 ± 0.74 | 73.25 ± 2.61 | 80.07 ± 0.80 |
 
-![Comparison of test accuracy, macro F1, file size and CPU timing](previews/model_comparison.png)
+At 60 epochs, augmentation improved transformed test accuracy by 22.52 percentage points and reduced clean accuracy by 3.92 percentage points. M2 achieved 79.58 ± 1.52% transformed test accuracy. Clean cat F1 declined with augmentation, but the gap narrowed with longer training. FP32 models occupy 23,824 bytes and full INT8 models occupy 10,416 bytes (56.28% smaller). No speed-up was observed. TensorFlow 2.22.0 and Keras 3.15.1 were used for the new experiments.
 
-## Run the experiment
+![Accuracy and clean cat F1 across the training budgets](results/accuracy_and_cat_f1.png)
 
-In Colab choose **Runtime > Run all**. In section 1, set `QUICK_RUN = True` for a 300-per-class, two-epoch pipeline check. Leave it false for the full experiment. `RUN_ABLATION` enables four extra validation-only training runs. For the packaged experiment the optional four were disabled; see [what was tested](REPORT.md). `USE_DRIVE = True` keeps the results in your own Drive.
+- [All 36 evaluation rows from 18 training runs](results/all_run_metrics.csv)
+- [All 18 paired runs](results/paired_run_metrics.csv)
+- [Conference summary table](results/conference_table.csv)
+- [Paired means and sample SD](results/paired_mean_std.csv)
+- [All models, including both INT8 variants](results/all_models_mean_std.csv)
+- [Per-seed robustness trade-off](results/robustness_tradeoff_per_seed.csv)
+- [Seed 42 observed CPU latency](results/seed42_latency.png)
 
-Ten official bitmap files (about 1 GB total) are downloaded once and validated before reuse. Every run gets a fresh `quick-*` or `full-*` directory under `DrawNet_results/`. The last cell exports the models, figures, predictions, split indices and metrics in a ZIP, excluding the raw dataset.
+## Reproduce the study
 
-## Run on your computer
+- Ten balanced categories, with 3,000 unique nonblank 28 × 28 grayscale sketches each. Data sampling and the stratified 70/15/15 split are fixed at seed 42.
+- M0 and M1 use the same architecture and initial weights. M1 applies training-only rotation up to ±18 degrees and translation up to 8%.
+- Run the individual notebooks in order with the same Google Drive account, or use the all-seeds runner. Both models use independent 15-, 30- and 60-epoch budgets for each training seed, with Adam (learning rate 0.001) and batch size 64.
+- Pick the checkpoint by the lowest clean validation loss; evaluate the fixed clean and transformed test sets afterward. The original test split has been used in prior work and is not an external holdout.
+- Full INT8 calibration uses 500 fixed training images. CPU timing uses one thread, batch size one, 30 warmups and 300 invocations.
+- Choose a GPU runtime in Colab and select **Runtime > Run all**. Allow Google Drive access. The runs are saved under MyDrive/DrawNet_Conference_v1. Compatible completed runs are reused after disconnections.
+- Execute the combine notebook after all training runs are present. The checked-in CSVs and plots are the measured results from the completed Colab experiments, not preset training outputs.
 
-With Python 3.12, open a terminal in `Project/DrawNet`. Use a virtual environment. For the **demo only**:
+The original single-seed project, its saved models, and interactive demo remain accessible at the archived commit linked above. The demo video was recorded for that original prototype and is not a new 60-epoch evaluation. The conference manuscript is prepared separately for instructor review.
 
-```sh
-python -m venv .venv
-# macOS/Linux: source .venv/bin/activate
-# Windows PowerShell: .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-demo.txt
-python app.py
-```
+## AI-use disclosure
 
-Open the local URL printed in the terminal. `app.py` uses the packaged models without training or contacting a service. To use a different run, pass `--results-dir PATH` with its three TFLite files, classes.json, config.json and results.csv.
+Claude and Gemini assisted with concept clarification, code troubleshooting and demo-video preparation. ChatGPT assisted with extending the training, evaluation and result-aggregation code, reviewing the literature, and revising the manuscript and poster. The notebooks retain the actual Colab execution outputs.
 
-For training, install `requirements.txt`, then run `python drawnet.py` or open `DrawNet.ipynb` in a Jupyter environment. The command runs the same notebook code. `python drawnet.py --quick` checks the pipeline; `python drawnet.py --no-ablation` runs the primary experiment without the four extra training runs. If you already have the official bitmaps, set `DRAWNET_DATA_DIR` to their folder.
-
-Drawings: Google Quick, Draw!, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Dataset drawings: Google Quick, Draw!, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

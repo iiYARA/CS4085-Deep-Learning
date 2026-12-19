@@ -1,4 +1,7 @@
-DrawNet_results/
-__pycache__/
-.venv/
 .ipynb_checkpoints/
+__pycache__/
+*.npy
+*.npz
+*.keras
+*.tflite
+DrawNet_Conference_v1/
