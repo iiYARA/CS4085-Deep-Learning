@@ -59,6 +59,6 @@ The original single-seed project, its saved models, and interactive demo remain 
 
 ## AI-use disclosure
 
-Claude and Gemini assisted with concept clarification, code troubleshooting and demo-video preparation. ChatGPT assisted with extending the training, evaluation and result-aggregation code, reviewing the literature, and revising the manuscript and poster. The notebooks retain the actual Colab execution outputs.
+Claude and Gemini assisted with concept clarification, code troubleshooting and demo-video preparation. ChatGPT assisted with extending the code. [The full AI-use disclosure is available in the project repository.](AI_USE_DISCLOSURE.md)
 
 Dataset drawings: Google Quick, Draw!, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
